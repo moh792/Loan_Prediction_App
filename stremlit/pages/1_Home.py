@@ -47,10 +47,12 @@ if file is not None :
         col1, col2 = st.columns(2)
 
         numerical_Columns=df.select_dtypes(np.number).columns.tolist()
+        # Default the two axes to different columns, so the first chart shows something
+        default_y = numerical_Columns.index('LoanAmount') if 'LoanAmount' in numerical_Columns else min(1, len(numerical_Columns) - 1)
         with col1:
-            x_column = st.selectbox("Select X-axis column", numerical_Columns, key="x_axis", help="Choose the column for X-axis")
+            x_column = st.selectbox("Select X-axis column", numerical_Columns, index=0, key="x_axis", help="Choose the column for X-axis")
         with col2:
-            y_column = st.selectbox("Select Y-axis column", numerical_Columns, key="y_axis", help="Choose the column for Y-axis")
+            y_column = st.selectbox("Select Y-axis column", numerical_Columns, index=default_y, key="y_axis", help="Choose the column for Y-axis")
         
         fig = px.scatter(df, x=x_column, y=y_column, 
                         title=f"{x_column} vs {y_column}",
