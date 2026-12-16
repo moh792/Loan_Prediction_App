@@ -13,7 +13,7 @@ A Streamlit app for exploring a loan dataset and predicting whether a loan appli
 Install them with:
 
 ```bash
-pip install streamlit pandas numpy plotly scikit-learn joblib
+pip install streamlit pandas numpy plotly scikit-learn joblib xgboost
 ```
 
 ## Running it
@@ -22,7 +22,9 @@ pip install streamlit pandas numpy plotly scikit-learn joblib
 streamlit run stremlit/app.py
 ```
 
-Note the folder name: `stremlit`, not `streamlit`. `app.py` registers the two pages and runs them:
+The saved model is an `XGBClassifier`, so `xgboost` is required alongside scikit-learn and joblib.
+
+Note the folder name: `stremlit`, not `streamlit`. The app can be started from anywhere, not only the repo root: every file it loads is resolved from the page's own location, not from the current working directory. `app.py` registers the two pages and runs them:
 
 - `pages/1_Home.py` - Home Dashboard
 - `pages/2_Model.py` - Prediction Model
