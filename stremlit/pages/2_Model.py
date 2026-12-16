@@ -3,6 +3,16 @@ import pandas as pd
 import numpy as np
 from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
 import joblib
+from pathlib import Path
+
+# Everything the app loads sits in the stremlit/ folder, next to app.py.
+# Resolving from this file means it works from any working directory.
+APP_DIR = Path(__file__).resolve().parents[1]
+MODEL_PATH = APP_DIR / "best_model.pkl"
+LE_PATH = APP_DIR / "label_encoder.pkl"
+OHE_PATH = APP_DIR / "onehot_encoder.pkl"
+SCALER_PATH = APP_DIR / "scaler.pkl"
+TRAIN_PATH = APP_DIR / "train_data.csv"
 
 MODEL_READY = True
 
@@ -17,24 +27,19 @@ def load_model():
 
     with st.spinner("🔄 Loading model..."):
         try:
-            model_key = r"stremlit\best_model.pkl"
-            Le_key = r"stremlit\label_encoder.pkl"
-            ohe_key = r"stremlit\onehot_encoder.pkl"
-            scaler_key = r"stremlit\scaler.pkl"
-
-            model = joblib.load(model_key)
-            scaler = joblib.load(scaler_key)
-            ohe = joblib.load(ohe_key)
-            le = joblib.load(Le_key)
+            model = joblib.load(MODEL_PATH)
+            scaler = joblib.load(SCALER_PATH)
+            ohe = joblib.load(OHE_PATH)
+            le = joblib.load(LE_PATH)
             return model, scaler, ohe, le
-        except FileNotFoundError:
-            st.error(f"Model files not found! Please ensure {model_key}, {scaler_key}, {ohe_key}, {Le_key}, and  are saved in the parent directory.")
+        except FileNotFoundError as exc:
+            st.error(f"Model file not found: {exc.filename}. The app expects best_model.pkl, label_encoder.pkl, onehot_encoder.pkl and scaler.pkl in {APP_DIR}.")
             st.stop()
 
 
 def preprocess_data(df, le, ohe, scaler):
     
-    train_df = pd.read_csv(r"stremlit\train_data.csv")
+    train_df = pd.read_csv(TRAIN_PATH)
     
     for col in df.select_dtypes('object').columns:
         mode_val = train_df[col].mode()[0]
@@ -218,5 +223,4 @@ if 'batch_predictions' in st.session_state:
         'Confidence': [f"{max(probabilities[i])*100:.1f}%" for i in range(len(predictions))]
     })
     st.dataframe(results_df)
-
 
