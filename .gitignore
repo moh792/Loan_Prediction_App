@@ -1,4 +1,4 @@
-*.pkl
 *.csv
+!stremlit/train_data.csv
 .loan/
 __pycache__/
